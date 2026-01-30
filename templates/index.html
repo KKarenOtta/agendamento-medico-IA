@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Agendamento Médico Inteligente</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        h1 {
+            color: #667eea;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #666;
+            font-size: 1.1em;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .card h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            color: #333;
+            font-weight: 600;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: border-color 0.3s;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 8px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .resultado {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 8px;
+            display: none;
+        }
+
+        .resultado.sucesso {
+            background: #d4edda;
+            border: 2px solid #28a745;
+            color: #155724;
+        }
+
+        .resultado.erro {
+            background: #f8d7da;
+            border: 2px solid #dc3545;
+            color: #721c24;
+        }
+
+        .resultado.info {
+            background: #d1ecf1;
+            border: 2px solid #17a2b8;
+            color: #0c5460;
+        }
+
+        .urgencia-badge {
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+            margin: 5px 0;
+        }
+
+        .urgencia-1 { background: #d4edda; color: #155724; }
+        .urgencia-2 { background: #d1ecf1; color: #0c5460; }
+        .urgencia-3 { background: #fff3cd; color: #856404; }
+        .urgencia-4 { background: #f8d7da; color: #721c24; }
+        .urgencia-5 { background: #dc3545; color: white; }
+
+        .fila-item {
+            background: #f8f9fa;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .status-info {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+
+        .status-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .status-item {
+            text-align: center;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+
+        .status-item .number {
+            font-size: 2em;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .status-item .label {
+            color: #666;
+            margin-top: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🏥 Sistema de Agendamento Médico Inteligente</h1>
+            <p class="subtitle">Triagem automatizada com Inteligência Artificial</p>
+        </header>
+
+        <div class="status-info">
+            <h2 style="color: #667eea; margin-bottom: 15px;">Status do Sistema</h2>
+            <div class="status-grid">
+                <div class="status-item">
+                    <div class="number" id="status-operacional">-</div>
+                    <div class="label">Status</div>
+                </div>
+                <div class="status-item">
+                    <div class="number" id="status-pacientes">0</div>
+                    <div class="label">Pacientes na Fila</div>
+                </div>
+                <div class="status-item">
+                    <div class="number" id="status-versao">-</div>
+                    <div class="label">Versão</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="grid">
+            <!-- Card 1: Triagem de Sintomas -->
+            <div class="card">
+                <h2>🩺 Triagem de Sintomas</h2>
+                <form id="form-triagem">
+                    <div class="form-group">
+                        <label for="sintomas-triagem">Descreva os sintomas:</label>
+                        <textarea id="sintomas-triagem" placeholder="Ex: dor no peito forte com falta de ar..." required></textarea>
+                    </div>
+                    <button type="submit">Classificar Urgência</button>
+                </form>
+                <div class="loading" id="loading-triagem">
+                    <div class="spinner"></div>
+                    <p>Analisando sintomas...</p>
+                </div>
+                <div class="resultado" id="resultado-triagem"></div>
+            </div>
+
+            <!-- Card 2: Cadastro de Paciente -->
+            <div class="card">
+                <h2>👤 Cadastro de Paciente</h2>
+                <form id="form-paciente">
+                    <div class="form-group">
+                        <label for="nome">Nome completo:</label>
+                        <input type="text" id="nome" placeholder="Nome do paciente" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="idade">Idade:</label>
+                        <input type="number" id="idade" min="0" max="120" placeholder="Idade" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="convenio">Convênio:</label>
+                        <select id="convenio" required>
+                            <option value="">Selecione...</option>
+                            <option value="sus">SUS</option>
+                            <option value="particular">Particular</option>
+                            <option value="unimed">Unimed</option>
+                            <option value="amil">Amil</option>
+                            <option value="bradesco">Bradesco Saúde</option>
+                            <option value="outro">Outro</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="sintomas-paciente">Sintomas:</label>
+                        <textarea id="sintomas-paciente" placeholder="Descreva os sintomas..." required></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="contato">Contato (opcional):</label>
+                        <input type="text" id="contato" placeholder="Telefone ou email">
+                    </div>
+                    <button type="submit">Cadastrar Paciente</button>
+                </form>
+                <div class="loading" id="loading-paciente">
+                    <div class="spinner"></div>
+                    <p>Cadastrando paciente...</p>
+                </div>
+                <div class="resultado" id="resultado-paciente"></div>
+            </div>
+        </div>
+
+        <!-- Card 3: Fila de Atendimento -->
+        <div class="card">
+            <h2>📋 Fila de Atendimento</h2>
+            <button onclick="consultarFila()">Atualizar Fila</button>
+            <div class="loading" id="loading-fila">
+                <div class="spinner"></div>
+                <p>Carregando fila...</p>
+            </div>
+            <div id="lista-fila"></div>
+        </div>
+
+        <!-- Card 4: Agenda do Dia -->
+        <div class="card">
+            <h2>📅 Agenda do Dia</h2>
+            <button onclick="gerarAgenda()">Gerar Agenda</button>
+            <div class="loading" id="loading-agenda">
+                <div class="spinner"></div>
+                <p>Gerando agenda...</p>
+            </div>
+            <div id="lista-agenda"></div>
+        </div>
+    </div>
+
+    <script>
+        // Carregar status ao iniciar
+        window.onload = function() {
+            carregarStatus();
+        };
+
+        async function carregarStatus() {
+            try {
+                const response = await fetch('/api/status');
+                const data = await response.json();
+                document.getElementById('status-operacional').textContent = data.status === 'operacional' ? '✅' : '❌';
+                document.getElementById('status-pacientes').textContent = data.pacientes_aguardando;
+                document.getElementById('status-versao').textContent = data.versao;
+            } catch (error) {
+                console.error('Erro ao carregar status:', error);
+            }
+        }
+
+        // Formulário de Triagem
+        document.getElementById('form-triagem').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const sintomas = document.getElementById('sintomas-triagem').value;
+            const loading = document.getElementById('loading-triagem');
+            const resultado = document.getElementById('resultado-triagem');
+
+            loading.style.display = 'block';
+            resultado.style.display = 'none';
+
+            try {
+                const response = await fetch('/api/triagem', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ sintomas })
+                });
+
+                const data = await response.json();
+                loading.style.display = 'none';
+
+                if (response.ok) {
+                    resultado.className = 'resultado info';
+                    resultado.innerHTML = `
+                        <h3>Resultado da Triagem</h3>
+                        <p><strong>Nível de Urgência:</strong> <span class="urgencia-badge urgencia-${data.nivel_urgencia}">${data.nivel_urgencia}/5</span></p>
+                        <p><strong>Justificativa:</strong> ${data.justificativa}</p>
+                        <p><strong>Fonte:</strong> ${data.fonte_classificacao}</p>
+                    `;
+                } else {
+                    resultado.className = 'resultado erro';
+                    resultado.innerHTML = `<strong>Erro:</strong> ${data.erro}`;
+                }
+                resultado.style.display = 'block';
+            } catch (error) {
+                loading.style.display = 'none';
+                resultado.className = 'resultado erro';
+                resultado.innerHTML = '<strong>Erro de conexão com o servidor</strong>';
+                resultado.style.display = 'block';
+            }
+        });
+
+        // Formulário de Cadastro de Paciente
+        document.getElementById('form-paciente').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const loading = document.getElementById('loading-paciente');
+            const resultado = document.getElementById('resultado-paciente');
+
+            const dados = {
+                nome: document.getElementById('nome').value,
+                idade: parseInt(document.getElementById('idade').value),
+                convenio: document.getElementById('convenio').value,
+                sintomas: document.getElementById('sintomas-paciente').value,
+                contato: document.getElementById('contato').value
+            };
+
+            loading.style.display = 'block';
+            resultado.style.display = 'none';
+
+            try {
+                const response = await fetch('/api/pacientes', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(dados)
+                });
+
+                const data = await response.json();
+                loading.style.display = 'none';
+
+                if (response.ok) {
+                    resultado.className = 'resultado sucesso';
+                    resultado.innerHTML = `
+                        <h3>✅ Paciente Cadastrado!</h3>
+                        <p><strong>ID:</strong> ${data.paciente_id}</p>
+                        <p><strong>Posição na fila:</strong> ${data.posicao_inicial}</p>
+                        <p><strong>Urgência classificada:</strong> <span class="urgencia-badge urgencia-${data.urgencia_classificada}">${data.urgencia_classificada}/5</span></p>
+                    `;
+                    document.getElementById('form-paciente').reset();
+                    carregarStatus();
+                } else {
+                    resultado.className = 'resultado erro';
+                    resultado.innerHTML = `<strong>Erro:</strong> ${data.erro}`;
+                }
+                resultado.style.display = 'block';
+            } catch (error) {
+                loading.style.display = 'none';
+                resultado.className = 'resultado erro';
+                resultado.innerHTML = '<strong>Erro de conexão com o servidor</strong>';
+                resultado.style.display = 'block';
+            }
+        });
+
+        // Consultar Fila
+        async function consultarFila() {
+            const loading = document.getElementById('loading-fila');
+            const lista = document.getElementById('lista-fila');
+
+            loading.style.display = 'block';
+            lista.innerHTML = '';
+
+            try {
+                const response = await fetch('/api/fila');
+                const data = await response.json();
+                loading.style.display = 'none';
+
+                if (data.fila.length === 0) {
+                    lista.innerHTML = '<p style="text-align:center; color:#666; padding:20px;">Nenhum paciente na fila</p>';
+                } else {
+                    lista.innerHTML = `<p><strong>Total de pacientes:</strong> ${data.total_pacientes}</p>`;
+                    data.fila.forEach((p, index) => {
+                        lista.innerHTML += `
+                            <div class="fila-item">
+                                <strong>${index + 1}. ${p.nome}</strong> (${p.idade} anos)
+                                <br>Urgência: <span class="urgencia-badge urgencia-${p.urgencia_medica}">${p.urgencia_medica}/5</span>
+                                <br>Convênio: ${p.convenio}
+                                <br>Sintomas: ${p.sintomas.substring(0, 80)}...
+                            </div>
+                        `;
+                    });
+                }
+            } catch (error) {
+                loading.style.display = 'none';
+                lista.innerHTML = '<p style="color:red;">Erro ao carregar fila</p>';
+            }
+        }
+
+        // Gerar Agenda
+        async function gerarAgenda() {
+            const loading = document.getElementById('loading-agenda');
+            const lista = document.getElementById('lista-agenda');
+
+            loading.style.display = 'block';
+            lista.innerHTML = '';
+
+            try {
+                const response = await fetch('/api/agenda');
+                const data = await response.json();
+                loading.style.display = 'none';
+
+                if (data.agenda.length === 0) {
+                    lista.innerHTML = '<p style="text-align:center; color:#666; padding:20px;">Nenhum agendamento</p>';
+                } else {
+                    lista.innerHTML = `<p><strong>Total de agendamentos:</strong> ${data.total_agendamentos}</p>`;
+                    data.agenda.forEach(a => {
+                        lista.innerHTML += `
+                            <div class="fila-item">
+                                <strong>${a.horario}</strong> - ${a.nome}
+                                <br>Prioridade: ${a.prioridade}
+                                <br>Convênio: ${a.convenio}
+                            </div>
+                        `;
+                    });
+                }
+            } catch (error) {
+                loading.style.display = 'none';
+                lista.innerHTML = '<p style="color:red;">Erro ao gerar agenda</p>';
+            }
+        }
+    </script>
+</body>
+</html>

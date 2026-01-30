@@ -1,0 +1,72 @@
+# Ambiente virtual Python
+venv/
+env/
+ENV/
+.venv
+
+# Arquivos Python compilados
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# Arquivos de configuração sensíveis
+.env
+.env.local
+.env.*.local
+config.ini
+secrets.json
+*.key
+*.pem
+
+# Chaves de API
+*_api_key*
+*_secret*
+credentials.json
+
+# Banco de dados (se houver)
+*.db
+*.sqlite
+*.sqlite3
+
+# Logs
+*.log
+logs/
+
+# Modelos treinados (podem ser grandes)
+models/*.pkl
+models/*.joblib
+*.pkl
+*.joblib
+
+# Arquivos do sistema
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Dados sensíveis de pacientes (se houver)
+data/pacientes_reais.csv
+data/*_producao.csv
+backups/
+
+# Certificados SSL
+*.crt
+*.cer
+*.der
+
+# Arquivos temporários
+tmp/
+temp/
+*.tmp
+
+# Arquivos de chatbot/IA (se houver)
+chatbot_config.json
+openai_cache/
+
+# Certificar que .env nunca suba
+.env*
+!.env.example
+.env
